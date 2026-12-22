@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://controllers/human/human_controller.gd" id="1_human"]
+
+[node name="Player2Controller" type="Node"]
+script = ExtResource("1_human")
+display_name = "Player 2"
+up_action = &"p2_up"
+down_action = &"p2_down"

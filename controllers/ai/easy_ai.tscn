@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://controllers/ai/ai_controller.gd" id="1_ai"]
+
+[node name="EasyAIController" type="Node"]
+script = ExtResource("1_ai")
+display_name = "Easy AI"
+targeting_mode = 0
+reaction_interval = 0.25
+movement_limit = 0.65
+target_tolerance = 18.0
+return_to_center = false
+prediction_error = 0.0

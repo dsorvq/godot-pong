@@ -1,0 +1,151 @@
+[gd_scene format=3 uid="uid://h7sfn1g4uwom"]
+
+[ext_resource type="Script" uid="uid://cpovufai107k2" path="res://match/match.gd" id="1_match"]
+[ext_resource type="PackedScene" path="res://controllers/human/player_1.tscn" id="2_p1"]
+[ext_resource type="PackedScene" path="res://controllers/ai/easy_ai.tscn" id="3_easy"]
+[ext_resource type="PackedScene" path="res://paddle/paddle.tscn" id="4_paddle"]
+[ext_resource type="Texture2D" uid="uid://7m0a8ksxgtax" path="res://left.png" id="5_left"]
+[ext_resource type="Texture2D" uid="uid://nv5ksw3x6qd8" path="res://right.png" id="6_right"]
+[ext_resource type="PackedScene" path="res://ball/ball.tscn" id="7_ball"]
+[ext_resource type="Script" uid="uid://osdib8qhnfdd" path="res://ui/hud.gd" id="8_hud"]
+[ext_resource type="Script" uid="uid://c4fchifqjwclf" path="res://ui/court.gd" id="9_court"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(1152, 32)
+
+[sub_resource type="FontVariation" id="FontVariation_score"]
+variation_embolden = 1.1
+
+[sub_resource type="FontVariation" id="FontVariation_name"]
+variation_embolden = 0.6
+spacing_glyph = 2
+
+[node name="Match" type="Node2D" unique_id=755807081]
+script = ExtResource("1_match")
+left_controller = ExtResource("2_p1")
+right_controller = ExtResource("3_easy")
+
+[node name="Playfield" type="Node2D" parent="." unique_id=1090480053]
+
+[node name="TopWall" type="StaticBody2D" parent="Playfield" unique_id=1614058694]
+position = Vector2(576, 0)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Playfield/TopWall" unique_id=1316317764]
+position = Vector2(0, -16)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="BottomWall" type="StaticBody2D" parent="Playfield" unique_id=187690890]
+position = Vector2(576, 648)
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Playfield/BottomWall" unique_id=1332745635]
+position = Vector2(0, 16)
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="LeftSpawn" type="Marker2D" parent="Playfield" unique_id=1802123382]
+position = Vector2(40.5, 324)
+
+[node name="RightSpawn" type="Marker2D" parent="Playfield" unique_id=1491236124]
+position = Vector2(1111.5, 324)
+
+[node name="BallSpawn" type="Marker2D" parent="Playfield" unique_id=688138473]
+position = Vector2(576, 324)
+
+[node name="LeftPaddle" parent="." unique_id=1672688875 instance=ExtResource("4_paddle")]
+position = Vector2(40.5, 324)
+texture = ExtResource("5_left")
+
+[node name="RightPaddle" parent="." unique_id=1307603526 instance=ExtResource("4_paddle")]
+position = Vector2(1111.5, 324)
+texture = ExtResource("6_right")
+
+[node name="Ball" parent="." unique_id=564679536 instance=ExtResource("7_ball")]
+position = Vector2(576, 324)
+
+[node name="ServeTimer" type="Timer" parent="." unique_id=2112902900]
+process_callback = 0
+one_shot = true
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1850278793]
+layer = -1
+script = ExtResource("8_hud")
+
+[node name="Court" type="Node2D" parent="HUD" unique_id=1418745567]
+script = ExtResource("9_court")
+
+[node name="Layout" type="Control" parent="HUD" unique_id=2085925100]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="LeftScore" type="Label" parent="HUD/Layout" unique_id=829427331]
+layout_mode = 0
+offset_left = 399.0
+offset_top = 8.0
+offset_right = 541.0
+offset_bottom = 100.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(1, 0.65, 0.45, 1)
+theme_override_fonts/font = SubResource("FontVariation_score")
+theme_override_font_sizes/font_size = 66
+text = "0"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="RightScore" type="Label" parent="HUD/Layout" unique_id=232459394]
+layout_mode = 0
+offset_left = 611.0
+offset_top = 8.0
+offset_right = 753.0
+offset_bottom = 100.0
+theme_override_colors/font_color = Color(0.5, 0.71, 1, 1)
+theme_override_fonts/font = SubResource("FontVariation_score")
+theme_override_font_sizes/font_size = 66
+text = "0"
+vertical_alignment = 1
+
+[node name="LeftName" type="Label" parent="HUD/Layout" unique_id=1211572395]
+layout_mode = 0
+offset_left = 241.0
+offset_top = 40.0
+offset_right = 472.0
+offset_bottom = 68.0
+grow_horizontal = 0
+theme_override_colors/font_color = Color(0.92, 0.65, 0.54, 1)
+theme_override_fonts/font = SubResource("FontVariation_name")
+theme_override_font_sizes/font_size = 15
+text = "PLAYER 1"
+horizontal_alignment = 2
+vertical_alignment = 1
+uppercase = true
+
+[node name="RightName" type="Label" parent="HUD/Layout" unique_id=429457685]
+layout_mode = 0
+offset_left = 680.0
+offset_top = 40.0
+offset_right = 911.0
+offset_bottom = 68.0
+theme_override_colors/font_color = Color(0.56, 0.7, 0.96, 1)
+theme_override_fonts/font = SubResource("FontVariation_name")
+theme_override_font_sizes/font_size = 15
+text = "EASY AI"
+vertical_alignment = 1
+uppercase = true
+
+[node name="WinnerMessage" type="Label" parent="HUD/Layout" unique_id=695968792]
+visible = false
+layout_mode = 0
+offset_left = 174.0
+offset_top = 116.0
+offset_right = 978.0
+offset_bottom = 198.0
+theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
+theme_override_fonts/font = SubResource("FontVariation_score")
+theme_override_font_sizes/font_size = 48
+horizontal_alignment = 1
+vertical_alignment = 1
