@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/main_menu.gd" id="1_menu"]
+[ext_resource type="Theme" path="res://ui/menu_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://ui/menu_court.gd" id="3_art"]
+[ext_resource type="PackedScene" path="res://ui/rule_input.tscn" id="4_field"]
+
+[node name="MainMenu" type="Control"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("2_theme")
+script = ExtResource("1_menu")
+
+[node name="Court" type="Node2D" parent="."]
+script = ExtResource("3_art")
+
+[node name="LeftLabel" type="Label" parent="."]
+offset_left = 156.0
+offset_top = 143.0
+offset_right = 514.0
+offset_bottom = 166.0
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(1, 0.6353, 0.4471, 1)
+text = "LEFT PADDLE"
+
+[node name="LeftController" type="OptionButton" parent="."]
+unique_name_in_owner = true
+accessibility_name = "Left paddle controller"
+offset_left = 156.0
+offset_top = 176.0
+offset_right = 520.0
+offset_bottom = 236.0
+
+[node name="Marker" type="ColorRect" parent="LeftController"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_left = 19.0
+offset_top = 15.0
+offset_right = 24.0
+offset_bottom = -15.0
+mouse_filter = 2
+color = Color(1, 0.6, 0.4, 1)
+
+[node name="Hint" type="Label" parent="LeftController"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -52.0
+theme_type_variation = &"Hint"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Versus" type="Label" parent="."]
+offset_left = 520.0
+offset_top = 176.0
+offset_right = 632.0
+offset_bottom = 236.0
+theme_type_variation = &"Versus"
+text = "VS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RightLabel" type="Label" parent="."]
+offset_left = 632.0
+offset_top = 143.0
+offset_right = 996.0
+offset_bottom = 166.0
+theme_type_variation = &"Heading"
+theme_override_colors/font_color = Color(0.502, 0.6863, 1, 1)
+text = "RIGHT PADDLE"
+
+[node name="RightController" type="OptionButton" parent="."]
+unique_name_in_owner = true
+accessibility_name = "Right paddle controller"
+offset_left = 632.0
+offset_top = 176.0
+offset_right = 996.0
+offset_bottom = 236.0
+
+[node name="Marker" type="ColorRect" parent="RightController"]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_left = 19.0
+offset_top = 15.0
+offset_right = 24.0
+offset_bottom = -15.0
+mouse_filter = 2
+color = Color(0.4549, 0.6471, 1, 1)
+
+[node name="Hint" type="Label" parent="RightController"]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = -52.0
+theme_type_variation = &"Hint"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="Rules" type="Label" parent="."]
+offset_left = 156.0
+offset_top = 267.0
+offset_right = 336.0
+offset_bottom = 298.0
+theme_type_variation = &"Heading"
+text = "MATCH RULES"
+vertical_alignment = 1
+
+[node name="Separator" type="ColorRect" parent="."]
+offset_left = 305.0
+offset_top = 283.0
+offset_right = 840.0
+offset_bottom = 284.0
+mouse_filter = 2
+color = Color(0.2078, 0.2667, 0.3843, 1)
+
+[node name="Reset" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 855.0
+offset_top = 263.0
+offset_right = 1004.0
+offset_bottom = 303.0
+theme_type_variation = &"QuietButton"
+text = "Reset defaults"
+
+[node name="Basics" type="HBoxContainer" parent="."]
+offset_left = 156.0
+offset_top = 348.0
+offset_right = 996.0
+offset_bottom = 394.0
+theme_override_constants/separation = 16
+
+[node name="WinningScore" parent="Basics" instance=ExtResource("4_field")]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+max_value = 99.0
+caption = "Points to win"
+
+[node name="ServeDelay" parent="Basics" instance=ExtResource("4_field")]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 10.0
+step = 0.1
+custom_arrow_step = 0.5
+suffix = "s"
+caption = "Serve delay"
+
+[node name="PaddleSpeed" parent="Basics" instance=ExtResource("4_field")]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+max_value = 2000.0
+custom_arrow_step = 20.0
+suffix = "px/s"
+caption = "Paddle speed"
+
+[node name="BallSpeed" parent="Basics" instance=ExtResource("4_field")]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 1.0
+max_value = 2000.0
+custom_arrow_step = 20.0
+suffix = "px/s"
+caption = "Ball speed"
+
+[node name="Angles" type="HBoxContainer" parent="."]
+offset_left = 156.0
+offset_top = 444.0
+offset_right = 996.0
+offset_bottom = 490.0
+theme_override_constants/separation = 16
+
+[node name="MinimumServeAngle" parent="Angles" instance=ExtResource("4_field")]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.1
+max_value = 89.9
+step = 0.1
+custom_arrow_step = 1.0
+format = "%s°"
+caption = "Min serve angle"
+
+[node name="MaximumServeAngle" parent="Angles" instance=ExtResource("4_field")]
+unique_name_in_owner = true
+layout_mode = 2
+min_value = 0.1
+max_value = 89.9
+step = 0.1
+custom_arrow_step = 1.0
+format = "%s°"
+caption = "Max serve angle"
+
+[node name="MaximumBounceAngle" parent="Angles" instance=ExtResource("4_field")]
+unique_name_in_owner = true
+layout_mode = 2
+max_value = 89.9
+step = 0.1
+custom_arrow_step = 1.0
+format = "%s°"
+caption = "Max bounce angle"
+
+[node name="Start" type="Button" parent="."]
+unique_name_in_owner = true
+offset_left = 396.0
+offset_top = 536.0
+offset_right = 756.0
+offset_bottom = 594.0
+theme_type_variation = &"PlayButton"
+text = "▶   START MATCH"

@@ -1,8 +1,6 @@
 [gd_scene format=3 uid="uid://h7sfn1g4uwom"]
 
 [ext_resource type="Script" uid="uid://cpovufai107k2" path="res://match/match.gd" id="1_match"]
-[ext_resource type="PackedScene" path="res://controllers/human/player_1.tscn" id="2_p1"]
-[ext_resource type="PackedScene" path="res://controllers/ai/easy_ai.tscn" id="3_easy"]
 [ext_resource type="PackedScene" path="res://paddle/paddle.tscn" id="4_paddle"]
 [ext_resource type="Texture2D" uid="uid://7m0a8ksxgtax" path="res://left.png" id="5_left"]
 [ext_resource type="Texture2D" uid="uid://nv5ksw3x6qd8" path="res://right.png" id="6_right"]
@@ -22,8 +20,6 @@ spacing_glyph = 2
 
 [node name="Match" type="Node2D" unique_id=755807081]
 script = ExtResource("1_match")
-left_controller = ExtResource("2_p1")
-right_controller = ExtResource("3_easy")
 
 [node name="Playfield" type="Node2D" parent="." unique_id=1090480053]
 

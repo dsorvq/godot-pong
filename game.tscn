@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game.gd" id="1_game"]
+[ext_resource type="PackedScene" path="res://ui/main_menu.tscn" id="2_menu"]
+[ext_resource type="Theme" path="res://ui/menu_theme.tres" id="3_theme"]
+
+[node name="Game" type="Node"]
+script = ExtResource("1_game")
+
+[node name="MainMenu" parent="." instance=ExtResource("2_menu")]
+
+[node name="Actions" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+theme = ExtResource("3_theme")
+
+[node name="Back" type="Button" parent="Actions"]
+visible = false
+focus_mode = 0
+offset_left = 62.0
+offset_top = 18.0
+offset_right = 194.0
+offset_bottom = 58.0
+theme_type_variation = &"QuietButton"
+text = "Menu  ·  Esc"
+tooltip_text = "End this match and return to setup"
+
+[node name="Results" type="HBoxContainer" parent="Actions"]
+visible = false
+offset_left = 364.0
+offset_top = 417.0
+offset_right = 788.0
+offset_bottom = 471.0
+theme_override_constants/separation = 20
+
+[node name="Rematch" type="Button" parent="Actions/Results"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PlayButton"
+text = "Rematch"
+
+[node name="MainMenu" type="Button" parent="Actions/Results"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Main menu"

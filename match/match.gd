@@ -1,3 +1,4 @@
+class_name PongMatch
 extends Node2D
 
 signal score_changed(left: int, right: int)
@@ -5,22 +6,7 @@ signal match_ended(winner: Side)
 
 enum State { SERVING, PLAYING, GAME_OVER }
 
-@export_group("Controllers")
-@export var left_controller: PackedScene
-@export var right_controller: PackedScene
-
-@export_group("Rules")
-@export_range(1, 99, 1, "or_greater") var winning_score := 7
-@export_range(0, 10, 0.1, "or_greater", "suffix:s") var serve_delay := 1.0
-
-@export_group("Movement")
-@export_range(1, 2000, 1, "or_greater", "suffix:px/s") var paddle_speed := 480.0
-@export_range(1, 2000, 1, "or_greater", "suffix:px/s") var ball_speed := 560.0
-
-@export_group("Ball Behavior")
-@export_range(0, 89.9, 0.1, "degrees") var maximum_bounce_angle := 55.0
-@export_range(0.1, 89.9, 0.1, "degrees") var minimum_serve_angle := 10.0
-@export_range(0.1, 89.9, 0.1, "degrees") var maximum_serve_angle := 30.0
+@export var config: MatchConfig = MatchConfig.new()
 
 @onready var _left: Paddle = $LeftPaddle
 @onready var _right: Paddle = $RightPaddle
@@ -38,17 +24,17 @@ var _right_score := 0
 
 
 func _ready() -> void:
-	_validate_settings()
+	config = config.validated() if config else MatchConfig.new()
 	var top: float = $Playfield/TopWall.position.y
 	var bottom: float = $Playfield/BottomWall.position.y
 	var width: float = $Playfield/TopWall/CollisionShape2D.shape.size.x
 	_court = Rect2(0, top, width, bottom - top)
-	_left.configure($Playfield/LeftSpawn.position, _court, paddle_speed)
-	_right.configure($Playfield/RightSpawn.position, _court, paddle_speed)
-	_ball.configure(ball_speed, maximum_bounce_angle, _left, _right)
+	_left.configure($Playfield/LeftSpawn.position, _court, config.paddle_speed)
+	_right.configure($Playfield/RightSpawn.position, _court, config.paddle_speed)
+	_ball.configure(config.ball_speed, config.maximum_bounce_angle, _left, _right)
 
-	_left_driver = _create_controller(left_controller, SIDE_LEFT)
-	_right_driver = _create_controller(right_controller, SIDE_RIGHT)
+	_left_driver = _create_controller(config.left_controller, SIDE_LEFT)
+	_right_driver = _create_controller(config.right_controller, SIDE_RIGHT)
 	if not _left_driver or not _right_driver:
 		set_physics_process(false)
 		return
@@ -61,16 +47,6 @@ func _ready() -> void:
 	score_changed.emit(_left_score, _right_score)
 	_ball.reset(_spawn)
 	_prepare_serve(SIDE_LEFT if randi_range(0, 1) == 0 else SIDE_RIGHT)
-
-
-func _validate_settings() -> void:
-	winning_score = maxi(winning_score, 1)
-	serve_delay = maxf(serve_delay, 0.0)
-	paddle_speed = maxf(paddle_speed, 1.0)
-	ball_speed = maxf(ball_speed, 1.0)
-	maximum_bounce_angle = clampf(maximum_bounce_angle, 0.0, 89.9)
-	minimum_serve_angle = clampf(minimum_serve_angle, 0.1, 89.9)
-	maximum_serve_angle = clampf(maximum_serve_angle, minimum_serve_angle, 89.9)
 
 
 func _create_controller(preset: PackedScene, side: Side) -> PaddleController:
@@ -107,8 +83,8 @@ func _prepare_serve(toward: Side) -> void:
 	_serve_toward = toward
 	_left_driver.reset()
 	_right_driver.reset()
-	if serve_delay > 0.0:
-		_timer.start(serve_delay)
+	if config.serve_delay > 0.0:
+		_timer.start(config.serve_delay)
 	else:
 		_serve()
 
@@ -116,7 +92,7 @@ func _prepare_serve(toward: Side) -> void:
 func _serve() -> void:
 	if _state != State.SERVING:
 		return
-	var angle := randf_range(minimum_serve_angle, maximum_serve_angle)
+	var angle := randf_range(config.minimum_serve_angle, config.maximum_serve_angle)
 	_ball.serve(_serve_toward, angle if randi_range(0, 1) else -angle)
 	_state = State.PLAYING
 
@@ -131,9 +107,9 @@ func _on_goal_crossed(side: Side) -> void:
 
 	_ball.reset(_spawn)
 	score_changed.emit(_left_score, _right_score)
-	if _left_score >= winning_score or _right_score >= winning_score:
+	if _left_score >= config.winning_score or _right_score >= config.winning_score:
 		_state = State.GAME_OVER
 		set_physics_process(false)
-		match_ended.emit(SIDE_LEFT if _left_score >= winning_score else SIDE_RIGHT)
+		match_ended.emit(SIDE_LEFT if _left_score >= config.winning_score else SIDE_RIGHT)
 	else:
 		_prepare_serve(side)

@@ -41,10 +41,16 @@ func _run() -> void:
 	var main: String = ProjectSettings.get_setting("application/run/main_scene", "")
 	_check(not main.is_empty(), "A main scene is configured")
 	if not main.is_empty():
-		match_scene = load(main)
-		_check(match_scene != null, "The main scene loads")
+		var application: PackedScene = load(main)
+		_check(application != null, "The application scene loads")
+		if application:
+			await _test_menu(application)
+	match_scene = load("res://match/match.tscn")
+	_check(match_scene != null, "The match scene loads")
+	_test_config_validation()
 	if match_scene:
 		await _test_default_match()
+		_test_config_isolation()
 		_test_presets()
 		_test_input_and_limits()
 		_test_ai()
@@ -68,17 +74,161 @@ func _check(condition: bool, description: String) -> void:
 		printerr("FAIL: ", description)
 
 
+func _click(control: Control) -> void:
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = control.get_global_rect().get_center()
+		event.pressed = pressed
+		root.push_input(event, true)
+
+
+func _press(key: Key) -> void:
+	for pressed in [true, false]:
+		var event := InputEventKey.new()
+		event.keycode = key
+		event.pressed = pressed
+		root.push_input(event, true)
+
+
+func _choose(picker: OptionButton, index: int) -> void:
+	_click(picker)
+	await process_frame
+	picker.get_popup().set_focused_item(index)
+	_press(KEY_ENTER)
+	await process_frame
+
+
+func _test_menu(application: PackedScene) -> void:
+	var app := application.instantiate()
+	root.add_child(app)
+	await process_frame
+	var menu := app.get_node("MainMenu")
+	var left: OptionButton = menu.get_node("%LeftController")
+	var right: OptionButton = menu.get_node("%RightController")
+	var score: SpinBox = menu.get_node("%WinningScore")
+	var delay: SpinBox = menu.get_node("%ServeDelay")
+	var low: SpinBox = menu.get_node("%MinimumServeAngle")
+	var high: SpinBox = menu.get_node("%MaximumServeAngle")
+	_check(menu.is_visible_in_tree() and not app.has_node("Match"), "Menu opens before play")
+	_check(left.item_count == 4 and right.item_count == 4, "Both paddles offer all four presets")
+	_check(left.text == "Player 1" and right.text == "Easy AI" and score.value == 7
+			and delay.value == 1, "Original defaults appear in the menu")
+	_click(score.get_node("Plus"))
+	_check(score.value == 8, "Plus button increases the score target")
+	_click(delay.get_node("Minus"))
+	_check(delay.value == 0.5, "Minus button reduces the serve delay")
+	low.value = 40
+	_check(high.value == 40, "Raising the minimum also raises the maximum when needed")
+	high.value = 15
+	_check(low.value == 15, "Lowering the maximum keeps the serve range valid")
+
+	await _choose(left, 3)
+	await _choose(right, 1)
+	_check(left.text == "Hard AI" and right.text == "Player 2"
+			and left.get_node("Hint").text == "Prediction", "Dropdowns update names and control hints")
+	delay.value = 0
+	menu.get_node("%PaddleSpeed").value = 360
+	menu.get_node("%BallSpeed").value = 720
+	menu.get_node("%MaximumBounceAngle").value = 35
+	_click(score)
+	score.get_line_edit().text = "1"
+	_click(menu.get_node("%Start"))
+	var game: PongMatch = app.get_node("Match")
+	var ball: Ball = game.get_node("Ball")
+	_check(not menu.visible and game.get_node("LeftController").scene_file_path == HARD
+			and game.get_node("RightController").scene_file_path == P2, "Menu assigns both controllers")
+	_check(game.config.winning_score == 1 and game.config.serve_delay == 0,
+			"Start commits an in-progress edit before reading the rules")
+	_check(game.config.paddle_speed == 360 and game.config.maximum_bounce_angle == 35,
+			"Movement and rebound settings reach the match")
+	var angle := rad_to_deg(atan2(absf(ball.velocity.y), absf(ball.velocity.x)))
+	_check(is_equal_approx(ball.velocity.length(), 720) and is_equal_approx(angle, 15),
+			"Custom speed and fixed serve angle apply to the first serve")
+	ball.goal_crossed.emit(SIDE_RIGHT)
+	var results := app.get_node("Actions/Results")
+	_check(results.is_visible_in_tree(), "Winning reveals the rematch and menu actions")
+	await process_frame
+	_click(results.get_node("Rematch"))
+	var replay: PongMatch = app.get_node("Match")
+	_check(replay != game and replay.config != game.config and replay.config.winning_score == 1
+			and replay.config.left_controller == game.config.left_controller
+			and replay.get_node("HUD/Layout/LeftScore").text == "0", "Rematch uses fresh game state")
+	replay.get_node("Ball").goal_crossed.emit(SIDE_LEFT)
+	_click(results.get_node("MainMenu"))
+	_check(menu.visible and not app.has_node("Match") and score.value == 1
+			and left.text == "Hard AI", "Returning to the menu keeps the setup")
+	_click(menu.get_node("%Reset"))
+	_check(left.text == "Player 1" and right.text == "Easy AI" and score.value == 7
+			and low.value == 10 and high.value == 30, "Reset restores controller and rule defaults")
+	_press(KEY_ENTER)
+	_check(app.has_node("Match") and not menu.visible, "Enter starts the focused match")
+	_press(KEY_ESCAPE)
+	_check(menu.visible and not app.has_node("Match"), "Escape exits an active match during serve")
+	_press(KEY_ENTER)
+	_click(app.get_node("Actions/Back"))
+	_check(menu.visible and not app.has_node("Match"), "Menu button exits the active match")
+	app.free()
+	await process_frame
+
+
 func _game(left := P1, right := P2, target := 7, delay := 0.0, right_size := PADDLE_SIZE) -> Node:
 	var game := match_scene.instantiate()
-	game.left_controller = load(left)
-	game.right_controller = load(right)
-	game.winning_score = target
-	game.serve_delay = delay
+	game.config = MatchConfig.new()
+	game.config.left_controller = load(left)
+	game.config.right_controller = load(right)
+	game.config.winning_score = target
+	game.config.serve_delay = delay
 	# These fixtures use specific contact coordinates, independent of Inspector overrides.
 	game.get_node("LeftPaddle").size = PADDLE_SIZE
 	game.get_node("RightPaddle").size = right_size
 	root.add_child(game)
 	return game
+
+
+func _test_config_validation() -> void:
+	var source := MatchConfig.new()
+	source.left_controller = load(P2)
+	source.right_controller = load(HARD)
+	source.winning_score = 0
+	source.serve_delay = -1.0
+	source.paddle_speed = -10.0
+	source.ball_speed = 0.0
+	source.maximum_bounce_angle = 95.0
+	source.minimum_serve_angle = 35.0
+	source.maximum_serve_angle = 15.0
+	var valid := source.validated()
+	_check(valid != source and source.winning_score == 0 and source.maximum_serve_angle == 15.0,
+			"Validation leaves the original settings intact")
+	_check(valid.left_controller == source.left_controller
+			and valid.right_controller == source.right_controller,
+			"Validation preserves both controller presets")
+	_check(valid.winning_score == 1 and valid.serve_delay == 0.0, "Score and delay respect minimums")
+	_check(valid.paddle_speed == 1.0 and valid.ball_speed == 1.0, "Speeds stay positive")
+	_check(is_equal_approx(valid.maximum_bounce_angle, 89.9), "Bounce stays below vertical")
+	_check(valid.minimum_serve_angle == 35.0 and valid.maximum_serve_angle == 35.0,
+			"Maximum serve angle cannot be less than the minimum")
+
+
+func _test_config_isolation() -> void:
+	var source := MatchConfig.new()
+	source.winning_score = 2
+	source.serve_delay = 0.0
+	source.ball_speed = 320.0
+	var game := match_scene.instantiate()
+	game.config = source
+	root.add_child(game)
+	# Editing the next match's settings must not affect the current game.
+	source.winning_score = 1
+	source.serve_delay = 1.0
+	source.ball_speed = 640.0
+	var ball := game.get_node("Ball")
+	ball.goal_crossed.emit(SIDE_RIGHT)
+	_check(game.is_physics_processing() and is_equal_approx(ball.velocity.length(), 320.0),
+			"Current match retains its score target, serve delay and speed")
+	ball.goal_crossed.emit(SIDE_RIGHT)
+	_check(not game.is_physics_processing(), "Current match still ends at its original target")
+	game.free()
 
 
 func _test_default_match() -> void:
@@ -96,7 +246,7 @@ func _test_default_match() -> void:
 		var collider_size: Vector2 = actor.get_node("CollisionShape2D").shape.get_rect().size
 		_check(collider_size.is_equal_approx(sprite.texture.get_size() * sprite.scale),
 				"Collider matches " + filename)
-	for i in ceili(game.serve_delay / STEP) + 5:
+	for i in ceili(game.config.serve_delay / STEP) + 5:
 		await physics_frame
 		if ball.position != start:
 			break

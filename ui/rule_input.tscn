@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/rule_input.gd" id="1_input"]
+
+[node name="RuleInput" type="SpinBox"]
+custom_minimum_size = Vector2(0, 46)
+size_flags_horizontal = 3
+alignment = 1
+select_all_on_focus = true
+theme_override_constants/buttons_width = 0
+theme_override_constants/set_min_buttons_width_from_icons = 0
+theme_override_constants/field_and_buttons_separation = 0
+script = ExtResource("1_input")
+
+[node name="Caption" type="Label" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_top = -32.0
+offset_bottom = -7.0
+theme_override_font_sizes/font_size = 16
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Minus" type="Button" parent="."]
+layout_mode = 1
+anchor_bottom = 1.0
+offset_right = 44.0
+theme_type_variation = &"AdjustButton"
+text = "−"
+
+[node name="Plus" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -44.0
+theme_type_variation = &"AdjustButton"
+text = "+"
