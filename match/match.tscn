@@ -55,10 +55,12 @@ position = Vector2(576, 324)
 [node name="LeftPaddle" parent="." unique_id=1672688875 instance=ExtResource("4_paddle")]
 position = Vector2(40.5, 324)
 texture = ExtResource("5_left")
+size = Vector2(17, 120)
 
 [node name="RightPaddle" parent="." unique_id=1307603526 instance=ExtResource("4_paddle")]
 position = Vector2(1111.5, 324)
 texture = ExtResource("6_right")
+size = Vector2(17, 120)
 
 [node name="Ball" parent="." unique_id=564679536 instance=ExtResource("7_ball")]
 position = Vector2(576, 324)

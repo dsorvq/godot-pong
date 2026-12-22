@@ -45,8 +45,7 @@ func _ready() -> void:
 	_court = Rect2(0, top, width, bottom - top)
 	_left.configure($Playfield/LeftSpawn.position, _court, paddle_speed)
 	_right.configure($Playfield/RightSpawn.position, _court, paddle_speed)
-	var goals := Vector2(_left.position.x - _left.size.x * 0.5, _right.position.x + _right.size.x * 0.5)
-	_ball.configure(ball_speed, maximum_bounce_angle, goals, _left.size)
+	_ball.configure(ball_speed, maximum_bounce_angle, _left, _right)
 
 	_left_driver = _create_controller(left_controller, SIDE_LEFT)
 	_right_driver = _create_controller(right_controller, SIDE_RIGHT)
